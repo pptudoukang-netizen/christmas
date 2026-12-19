@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Merry Christmas · 星光圣诞树</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2398ddff' d='M16 1l4 10 11 1-9 7 3 11-9-6-9 6 3-11-9-7 11-1Z'/%3E%3C/svg%3E">
+  <style>
+    * { box-sizing: border-box }
+    html, body, main { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #000 }
+    main { position: relative; user-select: none; -webkit-user-select: none; color: white }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none }
+    canvas:active { cursor: grabbing }
+    button {
+      display: block; position: absolute; left: 50%; transform: translateX(-50%);
+      width: min(67vh, 91vw); bottom: max(2.2%, env(safe-area-inset-bottom));
+      padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation;
+      transition: opacity .32s; -webkit-tap-highlight-color: transparent;
+    }
+    button:disabled { pointer-events: none }
+    button:focus-visible { outline: 1px solid #ffe7be; outline-offset: 3px }
+    svg { display: block; width: 100%; filter: drop-shadow(0 0 9px #ffe7be18) }
+    @media (prefers-reduced-motion: no-preference) {
+      svg > g:not(.ornaments) > use, .ornaments { opacity: 0 }
+      svg.play > g:not(.ornaments) > use, svg.play .ornaments {
+        animation: light-letter .42s ease-out var(--delay) forwards;
+      }
+    }
+    @keyframes light-letter {
+      from { opacity: 0; transform: translateY(8px); fill: #ffbd6e }
+      to { opacity: 1; transform: translateY(0) }
+    }
+    #error { position: absolute; top: 43%; left: 50%; width: min(90%, 420px);
+      transform: translate(-50%, -50%); font: 16px/1.8 system-ui; text-align: center }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas tabindex="0" aria-label="3D 圣诞树。拖动旋转，滚轮或双指缩放，双击复位。方向键调整视角，空格切换自动旋转。"></canvas>
+    <button type="button" aria-label="重播祝福 Merry Christmas Ms. Li">
+      <!-- lettering -->
+    </button>
+    <p id="error" hidden>此页面需要 WebGL 2。请开启浏览器硬件加速后重新打开。</p>
+  </main>
+  <!-- library license -->
+  <script>/* scene */</script>
+</body>
+</html>
