@@ -5,9 +5,10 @@ import { createFir } from './fir.js';
 import { createGarland } from './garland.js';
 import { createStar, createSky, createGround } from './night.js';
 import { controls } from './controls.js';
+import { initMusic } from './music.js';
 
 const canvas = document.querySelector('canvas');
-const replay = document.querySelector('button');
+const replay = document.querySelector('#replay');
 const greeting = replay.querySelector('svg');
 function revealGreeting() {
   // A short breath between words, and a longer pause between lines.
@@ -92,4 +93,5 @@ if (!gl) {
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+  initMusic(document.querySelector('#music'));
 }

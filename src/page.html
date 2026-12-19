@@ -13,14 +13,28 @@
     canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none }
     canvas:active { cursor: grabbing }
     button {
-      display: block; position: absolute; left: 50%; transform: translateX(-50%);
-      width: min(67vh, 91vw); bottom: max(2.2%, env(safe-area-inset-bottom));
+      position: absolute;
       padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation;
       transition: opacity .32s; -webkit-tap-highlight-color: transparent;
     }
     button:disabled { pointer-events: none }
     button:focus-visible { outline: 1px solid #ffe7be; outline-offset: 3px }
-    svg { display: block; width: 100%; filter: drop-shadow(0 0 9px #ffe7be18) }
+    #replay {
+      left: 50%; transform: translateX(-50%);
+      width: min(67vh, 91vw); bottom: max(2.2%, env(safe-area-inset-bottom));
+    }
+    #replay svg { display: block; width: 100%; filter: drop-shadow(0 0 9px #ffe7be18) }
+    #music {
+      top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
+      width: 44px; height: 44px; border-radius: 50%; color: #ffdfa8;
+      border: 1px solid #ffd08b69; background: #080e1a9c;
+    }
+    #music svg { display: block; margin: auto; width: 23px; height: 23px }
+    #music[aria-pressed="true"], #music:hover {
+      border-color: #ffce87aa; box-shadow: 0 0 14px #ffc8731c, inset 0 0 12px #ffc8731f;
+    }
+    #music[aria-pressed="true"] svg { filter: drop-shadow(0 0 5px #ffba5599) }
+    #music[aria-pressed="true"] .slash { display: none }
     @media (prefers-reduced-motion: no-preference) {
       svg > g:not(.ornaments) > use, .ornaments { opacity: 0 }
       svg.play > g:not(.ornaments) > use, svg.play .ornaments {
@@ -38,8 +52,19 @@
 <body>
   <main>
     <canvas tabindex="0" aria-label="3D 圣诞树。拖动旋转，滚轮或双指缩放，双击复位。方向键调整视角，空格切换自动旋转。"></canvas>
-    <button type="button" aria-label="重播祝福 Merry Christmas Ms. Li">
+    <button id="replay" type="button" aria-label="重播祝福 Merry Christmas Ms. Li">
       <!-- lettering -->
+    </button>
+    <button id="music" type="button" aria-label="背景音乐" aria-pressed="false" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5 20 2v14h-1.9V7L9.9 9v9.5H8Z"/>
+        <ellipse cx="6.4" cy="18.5" rx="3.6" ry="2.8" transform="rotate(-20 6.4 18.5)"/>
+        <ellipse cx="16.5" cy="16" rx="3.6" ry="2.8" transform="rotate(-20 16.5 16)"/>
+        <g class="slash" stroke-linecap="round">
+          <path d="M3 3 21 21" stroke="#090e18" stroke-width="4.4"/>
+          <path d="M3 3 21 21" stroke="currentColor" stroke-width="1.65"/>
+        </g>
+      </svg>
     </button>
     <p id="error" hidden>此页面需要 WebGL 2。请开启浏览器硬件加速后重新打开。</p>
   </main>
