@@ -1,7 +1,7 @@
 'use strict';
 // This cache belongs to this project only. User photos and API calls are never cached here.
 const prefix = 'shiwuji-app-';
-const version = prefix + '2';
+const version = prefix + '3';
 const shell = ['./','./index.html','./style.css','./icons.js','./storage.js','./app.js',
   './manifest.webmanifest','./assets/logo.svg','./assets/banner.webp','./assets/shelf1.webp',
   './assets/shelf2.webp','./assets/icon-192.png','./assets/icon-512.png'];

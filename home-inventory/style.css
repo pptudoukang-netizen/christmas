@@ -123,6 +123,7 @@ h2 { font-size: 24px; line-height: 1.4; font-weight: 710 }
 .like[aria-pressed=true] { color: #fa6954 }
 .like[aria-pressed=true] .icon { fill: currentColor }
 .roomCard .nameRow>span { font-size:14px; color:var(--muted) }
+.roomCard .vacant { color: #b98350; background: #fff4e6 }
 .list { display: grid; gap: 12px }
 .list .openCard { display: flex; align-items: center; gap: 20px; padding: 12px; justify-content: flex-start }
 .list .photo { width: 128px; flex-shrink: 0 }

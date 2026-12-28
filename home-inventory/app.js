@@ -3,6 +3,7 @@ const $ = selector => document.querySelector(selector);
 const $$ = selector => document.querySelectorAll(selector);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kinds = ['monitor','cup','shirt','pot','tool','file','more'];
+const defaultRooms = ['玄关','客厅','阳台','公共洗手台','主卧','次卧','儿童房','书房','厨房','主卫'];
 const main = $('#items'), editor = $('#editor'), details = $('#details'), prefs = $('#prefs');
 const form = $('#record'), fields = form.elements;
 const search = $('#search'), order = $('#order'), filters = $('.filters');
@@ -47,9 +48,16 @@ async function refresh() {
   personal = all.filter(item => !item.sample);
   showExamples = !data.hidden && !personal.length;
   records = showExamples ? all.filter(r => r.sample) : personal;
+  // Old installations have their own copy of the built-in examples.
+  if (showExamples) {
+    for (const sample of records) {
+      const preset = sampleData.find(row => row[5] === sample.art);
+      if (preset) sample.room = preset[2];
+    }
+  }
   for (const url of photoURLs.values()) URL.revokeObjectURL(url);
   photoURLs.clear();
-  if (room && !records.some(r => r.room === room)) room = '';
+  if (room && !defaultRooms.includes(room) && !records.some(r => r.room === room)) room = '';
   ready = true;
   render();
   if (details.open) {
@@ -84,8 +92,13 @@ function card(item) {
     </button>${heart(item)}
   </article>`;
 }
-function spaceCards(items) {
+function spaceCards(items,words) {
   const groups = new Map();
+  if (!category) {
+    for (const name of defaultRooms) {
+      if (words.every(word => name.includes(word))) groups.set(name,[]);
+    }
+  }
   for (const r of items) {
     if (!groups.has(r.room)) groups.set(r.room,[]);
     groups.get(r.room).push(r);
@@ -93,9 +106,9 @@ function spaceCards(items) {
   return Array.from(groups, ([name, group]) =>
     `<article class="card roomCard">
       <button class="openCard" data-room="${esc(name)}">
-        <span class="photo">${picture(group[0])}</span>
+        <span class="photo">${group.length ? picture(group[0]) : '<span class="placeholder vacant">' + icon('home') + '</span>'}</span>
         <span class="info"><span class="nameRow"><strong>${esc(name)}</strong><span>${group.length} 件</span></span>
-        <span class="where">${icon('pin')}<span>${esc([...new Set(group.map(i => i.place).filter(Boolean))].join(' · ') || name)}</span></span></span>
+        <span class="where">${icon(group.length ? 'pin' : 'camera')}<span>${group.length ? esc([...new Set(group.map(i => i.place).filter(Boolean))].join(' · ') || name) : '记录物品'}</span></span></span>
       </button></article>`).join('');
 }
 filters.innerHTML = ['',...categories].map((cat,i) =>
@@ -110,7 +123,6 @@ function render() {
     return words.every(word => text.includes(word));
   }).sort(sorters[order.value]);
   $('#heading').textContent = room || (spaces ? '存放空间' : page === 'liked' ? '我的收藏' : words.length ? '搜索结果' : '全部物品');
-  $('#total').textContent = spaces ? new Set(result.map(r=>r.room)).size : result.length;
   $('#samples').hidden = !showExamples;
   $('#back').hidden = !room;
   $('#clear').hidden = !search.value;
@@ -123,9 +135,10 @@ function render() {
   $$('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
   $$('[data-cat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === category));
   main.className = view;
-  main.innerHTML = spaces ? spaceCards(result) : result.map(card).join('');
-  $('.empty').hidden = !!result.length;
-  if (!result.length) {
+  main.innerHTML = spaces ? spaceCards(result,words) : result.map(card).join('');
+  $('#total').textContent = main.childElementCount;
+  $('.empty').hidden = !!main.childElementCount;
+  if (!main.childElementCount) {
     const filtered = !!(words.length || category);
     const liked = page === 'liked';
     $('.empty h3').textContent = filtered ? '没有找到匹配的物品' : liked ? '还没有收藏物品' : '从第一件物品开始吧';
@@ -167,7 +180,10 @@ document.addEventListener('click', async e => {
   if (!btn) return;
   const data = btn.dataset;
   if ('close' in data) btn.closest('dialog').close();
-  if (data.room) navigate('spaces',data.room);
+  if (data.room) {
+    navigate('spaces',data.room);
+    if (!records.some(item => item.room === data.room)) edit();
+  }
   if (data.id) showDetails(data.id);
   if (data.like) {
     const item = records.find(r => r.id === data.like);
@@ -276,7 +292,6 @@ async function loadPicture(file) {
     if (draft === current) aiHint('无法读取这张照片，请换用 40 MB 以内的 JPG、PNG 或 WebP 照片。',true);
   } finally { if (draft === current) busyPhoto(false); }
 }
-const defaultRooms = ['客厅','卧室','书房','厨房','玄关','阳台','卫生间','储藏室'];
 function markChoice(input) {
   const value = input.value.trim();
   for (const button of $('#' + input.name + 'List').children) {
@@ -337,8 +352,8 @@ function setPlaces() {
   });
 }
 function showRooms() {
-  const rooms = new Set([...draft.locations.keys(),...defaultRooms]);
-  showChoices(fields.room, [...rooms].map(value => ({value})), 8, choice => selectRoom(choice.value));
+  const rooms = new Set([...defaultRooms,...draft.locations.keys()]);
+  showChoices(fields.room, [...rooms].map(value => ({value})), 12, choice => selectRoom(choice.value));
 }
 function setupLocations() {
   draft.locations = new Map();
