@@ -1,0 +1,84 @@
+/* Photo intake and the review list */
+.modeSwitch { display: flex; padding: 4px; border-radius: 13px; background: #f6f4f0; gap: 4px }
+.modeSwitch button { flex: 1; height: 38px; gap: 6px; color: #746e67; font-size: 15px; border-radius: 10px }
+.modeSwitch button[aria-pressed=true] { background: #fff; color: var(--accent); font-weight: 650; box-shadow: 0 2px 6px #64290011 }
+.modeSwitch .icon { width: 17px }
+.rowHead { display: flex; align-items: center; justify-content: space-between; min-height: 36px; gap: 8px }
+.rowHead h3 { font-size: 16px }
+.rowHead small { font-size: 13px; color: var(--muted); font-weight: 400 }
+.rowHead button { min-height: 36px }
+#review { min-width: 0 }
+#rows { display: grid; gap: 10px }
+.reviewRow { border: 1px solid #ebe4d9; border-radius: 15px; padding: 11px; display: grid; grid-template-columns: 23px 80px minmax(0,1fr); align-items: center; column-gap: 10px; background: #fffdfa }
+.tick { align-self: stretch; display: grid; place-items: center; cursor: pointer }
+.tick input { width: 19px; height: 19px; accent-color: var(--orange); margin: 0; padding: 0; cursor: pointer }
+.tick input:focus { outline: 2px solid #ffc498; outline-offset: 1px }
+.cropButton { display: block; background: #f5f2eb; border-radius: 9px; overflow: hidden; align-self: center; position: relative }
+.cropButton canvas { width: 100%; display: block; aspect-ratio: 1 }
+.cropButton span { position: absolute; bottom: 0; right: 0; padding: 2px 6px; background: #3c2c21bf; color: white; font-size: 11px; border-radius: 7px 0 0 }
+.rowFields { min-width: 0 }
+.rowFields input, .rowFields select { margin: 0; height: 38px; padding-inline: 8px; border-radius: 8px }
+.rowName { font-weight: 600 }
+.rowFields .pair { grid-template-columns: minmax(0,1fr) 98px; gap: 7px; margin-top: 7px }
+.number { display: flex; align-items: center; font-size: 12px; color: var(--muted); font-weight: 400; white-space: nowrap; gap: 5px }
+.number input { color: var(--ink); flex: 1; text-align: center; padding-inline: 2px; appearance: textfield }
+.number input::-webkit-inner-spin-button { appearance: none }
+.duplicate:not(:empty) { grid-column: 2/-1; color: #a55414; font-size: 12px; padding-top: 6px; overflow-wrap: anywhere }
+.skipped { background: #f9f8f5 }
+.skipped .rowFields { opacity: .55 }
+#appendRow { height: 42px; width: 100%; color: #b05b1a; border-radius: 11px; border: 1px dashed #edbf97; font-size: 14px; background: #fffaf3; margin-top: 9px }
+.shared { border-top: 1px solid var(--hair); padding-top: 15px; margin-top: 19px }
+.shared .icon { width: 17px; height: 17px }
+#sceneView { width: min(600px,95vw); scroll-padding-block: 84px }
+#sceneView .body { justify-items: center; gap: 12px }
+#sceneCanvas { width: auto; height: auto; max-width: 100%; max-height: 53vh; max-height: 53dvh; background: #faf8f3; border-radius: 12px; user-select: none }
+#sceneCanvas.cropping { touch-action: none; cursor: crosshair }
+#sceneCaption { justify-self: start; font-size: 14px; overflow-wrap: anywhere }
+#sceneItems { display: grid; width: 100%; gap: 7px }
+#sceneItems:empty { display: none }
+#sceneItems button { padding: 11px 13px; justify-content: space-between; border: 1px solid var(--hair); border-radius: 11px; text-align: left; white-space: normal; overflow-wrap: anywhere; font-size: 14px }
+#sceneItems button[aria-pressed=true] { background: var(--cream); border-color: #ffb782; color: #b04e12 }
+#sceneItems span { font-size: 13px; color: var(--muted); text-align: right }
+#samePlace { justify-content: start; white-space: normal; text-align: left }
+#samePlace strong { flex: 1; overflow-wrap: anywhere }
+#samePlace span { font-size: 13px; flex-shrink: 0 }
+#viewPhoto { font-weight: 500; font-size: 14px }
+
+/* Moving and locating saved items */
+.qty { position: absolute; left: 8px; bottom: 8px; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 8px; color: white; background: #302317b8 }
+#selectMode { color: #b95416; font-weight: 550; min-height: 34px }
+#selectionBar { position: sticky; top: 8px; z-index: 4; display: flex; align-items: center; padding: 8px 10px 8px 16px; background: #fff; border: 1px solid #f4d2bc; margin-bottom: 14px; border-radius: 15px; box-shadow: 0 4px 13px #34130609; gap: 16px; font-size: 14px }
+#moveItems { margin-left: auto; height: 37px; font-size: 14px; padding: 0 14px; gap: 5px }
+#selectAll { height: 36px }
+#moveSummary { padding: 10px 14px; background: var(--cream); color: #8c5a30; border-radius: 12px; font-size: 14px }
+.pickMark { display: grid; place-items: center; position: absolute; right: 18px; top: 18px; width: 26px; height: 26px; pointer-events: none; color: transparent; background: #fffd; border: 2px solid white; border-radius: 50%; box-shadow: 0 0 0 1px #70512b33 }
+.picked .pickMark { color: white; background: var(--orange) }
+.picked .pickMark .icon { width: 16px; stroke-width: 3 }
+.card.picked { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) }
+.list .pickMark { top: 0; bottom: 0; margin: auto }
+#placeFilters { position: relative; display: flex; gap: 8px; padding: 3px 0; overflow-x: auto; margin: -6px 0 18px; scrollbar-width: thin }
+#placeFilters button { font-size: 14px; padding: 8px 12px; border-radius: 9px; color: #69655e; background: #efede8; max-width: 88%; flex-shrink: 0; white-space: normal; overflow-wrap: anywhere }
+#placeFilters [aria-pressed=true] { background: #ffe7d1; color: #b44d10; font-weight: 600 }
+
+@media (max-width:580px) {
+  .reviewRow { grid-template-columns: 20px 68px minmax(0,1fr); column-gap: 8px; padding: 8px }
+  .rowFields .pair { grid-template-columns: minmax(0,1fr) 85px; gap: 5px }
+  .rowFields select { padding: 0 2px; font-size: 14px }
+  .rowFields input { font-size: 16px }
+  .number { gap: 4px }
+  .pickMark { top: 12px; right: 12px; width: 24px; height: 24px }
+  .tools { gap: 9px }
+  .qty { font-size: 11px; padding: 3px 6px; left: 6px; bottom: 6px }
+  #selectMode { font-size: 13px }
+  #placeFilters { margin-bottom: 12px }
+  #sceneView .actions button { flex: 1; padding: 0 10px }
+  #sceneView .body { padding: 5px 12px 15px }
+}
+@media (max-width:374px) {
+  .reviewRow { grid-template-columns: 19px 50px minmax(0,1fr); gap: 6px; padding: 7px }
+  .rowFields .pair { grid-template-columns: minmax(0,1fr) 76px }
+  .rowFields select { font-size: 13px }
+  .tools { gap: 5px }
+  .number { gap: 3px; font-size: 11px }
+  #selectionBar { gap: 9px }
+}
