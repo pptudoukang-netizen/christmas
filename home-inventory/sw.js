@@ -1,13 +1,17 @@
 'use strict';
 // This cache belongs to this project only. User photos and API calls are never cached here.
 const prefix = 'shiwuji-app-';
-const version = prefix + '1';
+const version = prefix + '2';
 const shell = ['./','./index.html','./style.css','./icons.js','./storage.js','./app.js',
   './manifest.webmanifest','./assets/logo.svg','./assets/banner.webp','./assets/shelf1.webp',
   './assets/shelf2.webp','./assets/icon-192.png','./assets/icon-512.png'];
 const urls = new Set(shell.map(path => new URL(path,self.registration.scope).href));
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(version).then(cache => cache.addAll(shell)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(version);
+    await cache.addAll([...urls].map(url => new Request(url, {cache:'reload'})));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

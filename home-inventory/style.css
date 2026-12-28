@@ -148,7 +148,18 @@ dialog h3 .icon { color: var(--orange) }
 .actions .primary { min-width: 122px }
 .actions .remove { color: #c74438; margin-right: auto; font-size: 15px }
 .formRow, .photoEntry, .pair { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) 34% }
-.formRow.location { grid-template-columns: 34% minmax(0,1fr) }
+.pickerRow { display: flex; align-items: center; gap: 10px }
+.pickerRow label { flex-shrink: 0 }
+.pickerRow input { margin: 0; flex: 1; height: 40px }
+.expand { color: var(--accent); font-size: 13px; gap: 2px; min-height: 40px; flex-shrink: 0 }
+.expand .icon { width: 15px; height: 15px }
+.expand[aria-expanded=true] .icon { transform: rotate(180deg) }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px }
+.choices button { min-height: 38px; padding: 7px 13px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; color: #625e57; background: #f8f7f4; border: 1px solid #efede9; font-size: 14px; line-height: 1.45; border-radius: 10px }
+#roomList button { flex: 1 0 auto; min-width: calc(25% - 6px); padding-inline: 5px }
+#placeList button { text-align: left }
+.choices button[aria-pressed=true] { border-color: #ff9e61; background: var(--cream); color: #c44f09; font-weight: 600 }
+#editor { scroll-padding-block: 78px 90px }
 dialog label { display: block; font-size: 14px; font-weight: 600 }
 dialog label a { float: right; font-weight: 500; font-size: 13px }
 dialog input, dialog select, textarea { display: block; font-size: 15px; font-weight: 400; margin-top: 8px; width: 100%; height: 44px; border-radius: 10px; border: 1px solid #e7e3db; background: #fff; padding: 0 12px; outline: none; line-height: 1.5 }
@@ -194,6 +205,7 @@ textarea { padding: 10px 12px; height: auto; resize: vertical; min-height: 66px 
 #toast { margin: 0 auto; color: white; background: #39342fee; font-size: 14px; padding: 12px 20px; display: none; position: fixed; inset: auto 0 calc(40px + env(safe-area-inset-bottom)); border-radius: 14px; width: max-content; max-width: 92%; border: 0; line-height: 1.6; pointer-events: none; box-shadow: 0 4px 14px #342c2260; z-index: 20 }
 #toast.show { display: block }
 @media (hover:hover) {
+  .choices button:hover { border-color: #ffbd8f; color: var(--accent) }
   .card:hover { transform: translateY(-3px); box-shadow: 0 7px 19px #59341a0e }
   .primary:hover { background: #f06718 }
   .danger:hover { background: #ba3829 }
@@ -332,7 +344,9 @@ textarea { padding: 10px 12px; height: auto; resize: vertical; min-height: 66px 
   .title { gap: 4px }
   .title h2 { font-size: 17px }
   .art img { width: 37% }
-  .formRow:not(.location) { grid-template-columns: minmax(0, 1fr) 103px }
+  .formRow { grid-template-columns: minmax(0, 1fr) 103px }
+  .pickerRow { gap: 7px }
+  .choices button { font-size: 13px; padding-inline: 9px }
   #search::placeholder { font-size: 12px }
 }
 @media (prefers-reduced-motion: reduce) {

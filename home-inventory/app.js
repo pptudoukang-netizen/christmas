@@ -276,10 +276,88 @@ async function loadPicture(file) {
     if (draft === current) aiHint('无法读取这张照片，请换用 40 MB 以内的 JPG、PNG 或 WebP 照片。',true);
   } finally { if (draft === current) busyPhoto(false); }
 }
-function setPlaces() {
-  const places = records.filter(r=>r.room === fields.room.value.trim()).map(r=>r.place).filter(Boolean);
-  $('#placeList').innerHTML = [...new Set(places)].map(p => `<option value="${esc(p)}"></option>`).join('');
+const defaultRooms = ['客厅','卧室','书房','厨房','玄关','阳台','卫生间','储藏室'];
+function markChoice(input) {
+  const value = input.value.trim();
+  for (const button of $('#' + input.name + 'List').children) {
+    button.setAttribute('aria-pressed', !!value && button.value === value);
+  }
 }
+function showChoices(input, choices, limit, onPick) {
+  const list = $('#' + input.name + 'List');
+  const toggle = list.parentElement.querySelector('.expand');
+  toggle.hidden = choices.length <= limit;
+  list.hidden = !choices.length;
+  function draw(expanded) {
+    toggle.setAttribute('aria-expanded', expanded);
+    toggle.innerHTML = (expanded ? '收起' : '全部 ' + choices.length) + icon('down');
+    const visible = expanded ? choices : choices.slice(0,limit);
+    const selected = choices.find(c => !c.room && c.value === input.value.trim());
+    if (selected && !visible.includes(selected)) visible[visible.length-1] = selected;
+    list.replaceChildren(...visible.map(choice => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = choice.room ? '' : choice.value;
+      button.textContent = choice.label || choice.value;
+      button.onclick = () => onPick(choice);
+      return button;
+    }));
+    markChoice(input);
+  }
+  toggle.onclick = () => draw(toggle.getAttribute('aria-expanded') !== 'true');
+  draw(false);
+}
+function selectRoom(value, place) {
+  fields.room.value = value;
+  fields.room.setCustomValidity('');
+  if (place) {
+    fields.place.value = place;
+    draft.placeRoom = value;
+    showRooms();
+  }
+  setPlaces();
+}
+function setPlaces() {
+  const selected = fields.room.value.trim();
+  // A saved shelf belongs to its room. Keep free text if the user typed it first.
+  if (draft.placeRoom && draft.placeRoom !== selected) {
+    fields.place.value = '';
+    draft.placeRoom = '';
+  }
+  markChoice(fields.room);
+  const choices = selected
+    ? [...(draft.locations.get(selected) || [])].map(value => ({value}))
+    : draft.recent;
+  fields.place.placeholder = choices.length ? '点选或输入位置' : '如 书桌左侧抽屉';
+  showChoices(fields.place, choices, selected ? 4 : 2, choice => {
+    if (choice.room) return selectRoom(choice.room,choice.value);
+    fields.place.value = choice.value;
+    draft.placeRoom = fields.room.value.trim();
+    markChoice(fields.place);
+  });
+}
+function showRooms() {
+  const rooms = new Set([...draft.locations.keys(),...defaultRooms]);
+  showChoices(fields.room, [...rooms].map(value => ({value})), 8, choice => selectRoom(choice.value));
+}
+function setupLocations() {
+  draft.locations = new Map();
+  draft.recent = [];
+  draft.placeRoom = fields.place.value ? fields.room.value : '';
+  for (const {room,place} of [...records].sort(sorters.edit)) {
+    if (!draft.locations.has(room)) draft.locations.set(room,new Set());
+    const places = draft.locations.get(room);
+    if (!place || places.has(place)) continue;
+    places.add(place);
+    draft.recent.push({room,value:place,label:room + ' · ' + place});
+  }
+  showRooms();
+  setPlaces();
+}
+fields.place.oninput = () => {
+  draft.placeRoom = '';
+  markChoice(fields.place);
+};
 fields.category.innerHTML = categories.map(c => `<option>${c}</option>`).join('');
 function edit(item) {
   if (!ready) return toast('本地存储不可用，请检查浏览器权限后刷新');
@@ -291,12 +369,11 @@ function edit(item) {
   fields.category.value = item?.category || category || '生活用品';
   fields.room.value = item?.room || room;
   for (const k of ['title','place','tags','note']) fields[k].value = item?.[k] || '';
-  const rooms = new Set([...records.map(i => i.room),'客厅','卧室','书房','厨房','玄关','阳台','卫生间','储藏室']);
-  $('#roomList').innerHTML = [...rooms].map(p=>`<option value="${esc(p)}"></option>`).join('');
-  setPlaces();
+  setupLocations();
   busyPhoto(false);
   updatePreview(item?.photo || null);
   editor.showModal();
+  editor.scrollTop = 0;
   if (item?.sample) loadPicture(item.art);
 }
 $('#add').onclick = () => edit();

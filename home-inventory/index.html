@@ -97,11 +97,22 @@
           <label>物品名称<input required maxlength="60" name="title" placeholder="如 降噪耳机"></label>
           <label>分类<select name="category"></select></label>
         </div>
-        <div class="formRow location">
-          <label>存放空间<input name="room" required list="roomList" maxlength="30" placeholder="如 书房" autocomplete="off"></label>
-          <label>具体位置<input name="place" maxlength="80" list="placeList" placeholder="如 书桌左侧第二个抽屉" autocomplete="off"></label>
+        <div class="picker">
+          <div class="pickerRow">
+            <label for="roomInput">存放空间</label>
+            <input id="roomInput" name="room" required maxlength="30" placeholder="点选或输入空间" autocomplete="off">
+            <button type="button" class="expand" aria-controls="roomList" aria-expanded="false" hidden></button>
+          </div>
+          <div class="choices" id="roomList" role="group" aria-label="可选空间"></div>
         </div>
-        <datalist id="roomList"></datalist><datalist id="placeList"></datalist>
+        <div class="picker">
+          <div class="pickerRow">
+            <label for="placeInput">具体位置</label>
+            <input id="placeInput" name="place" maxlength="80" placeholder="点选或输入位置" autocomplete="off">
+            <button type="button" class="expand" aria-controls="placeList" aria-expanded="false" hidden></button>
+          </div>
+          <div class="choices" id="placeList" role="group" aria-label="可选位置"></div>
+        </div>
         <label>标签<input name="tags" maxlength="180" placeholder="颜色、品牌、用途等，用空格分隔"></label>
         <label>备注<textarea name="note" rows="2" maxlength="1000" placeholder="补充使用说明、数量等信息（选填）"></textarea></label>
       </div>
